@@ -1,0 +1,10 @@
+{
+  "name": "@workspace/brand-assets",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./terragon-logo.png": "./src/terragon-logo.png"
+  }
+}

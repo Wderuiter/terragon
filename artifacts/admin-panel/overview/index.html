@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --tg-green: #049C84; --tg-green-dark: #037766;
+      --tg-blue: #31b3e8; --tg-purple: #535CA3; --tg-red: #e42019;
+      --tg-bg: #eeeeee; --tg-surface: #ffffff; --tg-surface-alt: #f7f7f7;
+      --tg-border: #e1e1e1; --tg-border-strong: #c8c8c8;
+      --tg-text: #666; --tg-text-strong: #333; --tg-heading: #1a1a1a; --tg-muted: #999;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: var(--tg-surface-alt); }
+    ::-webkit-scrollbar-thumb { background: var(--tg-border-strong); border-radius: 5px; }
+    ::-webkit-scrollbar-thumb:hover { background: #aaa; }
+    * { scrollbar-width: thin; scrollbar-color: var(--tg-border-strong) var(--tg-surface-alt); }
+    body { font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--tg-bg); color: var(--tg-text); padding: 28px; font-size: 16px; line-height: 1.6; }
+    h1 { font-family: 'Open Sans', sans-serif; color: var(--tg-heading); margin-bottom: 6px; font-size: 28px; font-weight: 300; letter-spacing: 0.1em; line-height: 1.4; }
+    .subtitle { color: var(--tg-text); margin-bottom: 24px; font-size: 14px; }
+    .nav { display: flex; gap: 8px; margin-bottom: 24px; }
+    .nav a { color: var(--tg-text-strong); text-decoration: none; font-family: 'Open Sans', sans-serif; font-size: 11px; padding: 8px 16px; border: 1px solid var(--tg-border); border-radius: 4px; background: var(--tg-surface); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; transition: all 0.15s; }
+    .nav a:hover { border-color: var(--tg-green); color: var(--tg-green); }
+    .nav a.active { background: var(--tg-green); color: white !important; border-color: var(--tg-green); }
+    #logoutLink { color: var(--tg-red) !important; }
+    #logoutLink:hover { border-color: var(--tg-red); color: var(--tg-red); }
+
+    .toolbar { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
+    .toolbar button { background: var(--tg-green); color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-family: 'Open Sans', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; transition: background 0.15s; }
+    .toolbar button:hover { background: var(--tg-green-dark); }
+    .search-box { background: var(--tg-surface); border: 1px solid var(--tg-border-strong); border-radius: 4px; padding: 10px 14px; color: var(--tg-text-strong); font-size: 14px; width: 280px; font-family: 'Roboto', sans-serif; }
+    .search-box:focus { outline: none; border-color: var(--tg-green); box-shadow: 0 0 0 2px rgba(4,156,132,0.15); }
+    .stats { color: var(--tg-muted); font-size: 13px; margin-bottom: 12px; }
+
+    .table-wrap { overflow-x: auto; background: var(--tg-surface); border: 1px solid var(--tg-border); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1200px; }
+    thead { position: sticky; top: 0; z-index: 1; }
+    th { background: var(--tg-surface-alt); text-align: left; padding: 12px; font-family: 'Open Sans', sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 600; color: var(--tg-muted); border-bottom: 1px solid var(--tg-border); cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { color: var(--tg-text-strong); }
+    th .sort-arrow { margin-left: 4px; font-size: 10px; color: var(--tg-border-strong); }
+    th.sorted .sort-arrow { color: var(--tg-green); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--tg-border); color: var(--tg-text-strong); white-space: nowrap; }
+    tr:hover td { background: var(--tg-surface-alt); }
+    .empty-val { color: var(--tg-border-strong); }
+    .revoked-row td { opacity: 0.45; text-decoration: line-through; }
+    .revoked-label { color: var(--tg-red); font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; text-decoration: none !important; }
+
+    .category-label { display: inline-block; font-family: 'Open Sans', sans-serif; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; padding: 2px 6px; border-radius: 3px; margin-right: 4px; }
+    .cat-week { background: rgba(83, 92, 163, 0.12); color: var(--tg-purple); }
+    .cat-day { background: rgba(49, 179, 232, 0.15); color: #1f7ea7; }
+    .cat-transport { background: rgba(4, 156, 132, 0.12); color: var(--tg-green-dark); }
+
+    .export-btn { background: transparent !important; color: var(--tg-green) !important; border: 1px solid var(--tg-green) !important; }
+    .export-btn:hover { background: var(--tg-green) !important; color: white !important; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+
+    .filter-row th { padding: 6px 6px; border-bottom: 1px solid var(--tg-border); background: var(--tg-surface-alt); }
+    .filter-wrap { position: relative; }
+    .filter-btn { background: var(--tg-surface); border: 1px solid var(--tg-border); border-radius: 4px; padding: 5px 8px; color: var(--tg-text-strong); font-size: 11px; width: 100%; cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Roboto', sans-serif; }
+    .filter-btn:hover { border-color: var(--tg-green); }
+    .filter-btn.active-filter { border-color: var(--tg-green); color: var(--tg-green); font-weight: 600; }
+    .filter-dropdown { display: none; position: fixed; min-width: 180px; max-height: 240px; overflow-y: auto; background: var(--tg-surface); border: 1px solid var(--tg-border-strong); border-radius: 4px; z-index: 200; box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+    .filter-dropdown.open { display: block; }
+    .filter-dropdown label { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 12px; color: var(--tg-text-strong); cursor: pointer; white-space: nowrap; }
+    .filter-dropdown label:hover { background: var(--tg-surface-alt); }
+    .filter-dropdown input[type="checkbox"] { accent-color: var(--tg-green); margin: 0; }
+    .clear-filters { background: transparent; border: 1px solid var(--tg-border-strong); color: var(--tg-text); padding: 8px 14px; border-radius: 4px; cursor: pointer; font-family: 'Open Sans', sans-serif; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-left: 4px; }
+    .clear-filters:hover { background: var(--tg-surface-alt); color: var(--tg-text-strong); }
+
+    tr[data-event] { cursor: pointer; }
+    tr[data-event]:hover td { background: var(--tg-surface-alt); }
+    tr[data-event].selected-row td { background: rgba(4,156,132,0.08); }
+
+    .detail-panel { position: fixed; top: 0; right: 0; width: 92%; height: 100vh; background: var(--tg-bg); border-left: 3px solid var(--tg-green); z-index: 100; transform: translateX(100%); transition: transform 0.25s ease; display: flex; flex-direction: column; box-shadow: -8px 0 24px rgba(0,0,0,0.08); }
+    .detail-panel.open { transform: translateX(0); }
+    .detail-panel-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--tg-border); background: var(--tg-surface); flex-shrink: 0; }
+    .detail-panel-title { font-family: 'Open Sans', sans-serif; font-size: 14px; color: var(--tg-text-strong); font-weight: 600; }
+    .detail-panel-close { background: transparent; border: 1px solid var(--tg-border-strong); color: var(--tg-text-strong); padding: 6px 14px; border-radius: 4px; cursor: pointer; font-family: 'Open Sans', sans-serif; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; }
+    .detail-panel-close:hover { background: var(--tg-surface-alt); }
+    .detail-panel iframe { flex: 1; border: none; width: 100%; background: var(--tg-bg); }
+    .detail-overlay { position: fixed; inset: 0; background: rgba(26,26,26,0.35); z-index: 99; display: none; }
+    .detail-overlay.open { display: block; }
+
+    .brand-header { display: flex; align-items: center; gap: 14px; padding: 14px 28px; background: var(--tg-surface); border-bottom: 1px solid var(--tg-border); margin: -28px -28px 24px; }
+    .brand-logo { width: 40px; height: 40px; flex-shrink: 0; display: block; }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .brand-name { font-family: 'Open Sans', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.18em; color: var(--tg-heading); text-transform: uppercase; line-height: 1.2; }
+    .brand-tagline { font-size: 12px; color: var(--tg-text); font-style: italic; line-height: 1.3; margin-top: 2px; }
+    @media (max-width: 600px) { .brand-header { padding: 12px 16px; gap: 10px; margin: -28px -28px 20px; } .brand-tagline { display: none; } .brand-logo { width: 34px; height: 34px; } }
+  </style>
+</head>
+<body>
+  <header class="brand-header">
+    <img src="/terragon-logo.png" alt="Terragon Nature Lab" class="brand-logo">
+    <div class="brand-text">
+      <div class="brand-name">Terragon Nature Lab</div>
+      <div class="brand-tagline">Regenerative thinking for the next generation</div>
+    </div>
+  </header>
+
+  <div class="top-bar">
+    <div>
+      <h1>Overview</h1>
+      <p class="subtitle">All children with buyer and transport details</p>
+    </div>
+  </div>
+
+  <div class="nav">
+    <a href="/overview/" class="active">Overview</a>
+    <a href="/">Payments</a>
+    <a href="/settings/">Settings</a>
+    <a href="/webhooks/" id="navWebhooks" style="display:none;">Raw Webhooks</a>
+    <a href="#" id="logoutLink" onclick="doLogout()" style="margin-left:auto;color:var(--tg-red);">Logout</a>
+  </div>
+
+  <div class="toolbar">
+    <button onclick="loadData()">Refresh</button>
+    <input type="text" class="search-box" id="searchBox" placeholder="Search..." oninput="applyFilter()">
+    <button class="export-btn" onclick="exportCSV()">Export CSV</button>
+    <button class="clear-filters" onclick="clearFilters()">Clear filters</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="table-wrap">
+    <table>
+      <thead id="thead"></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="detail-overlay" id="detailOverlay" onclick="closeDetail()"></div>
+  <div class="detail-panel" id="detailPanel">
+    <div class="detail-panel-header">
+      <span class="detail-panel-title" id="detailTitle"></span>
+      <button class="detail-panel-close" onclick="closeDetail()">Close</button>
+    </div>
+    <iframe id="detailFrame"></iframe>
+  </div>
+
+  <script>
+    (function() {
+      fetch('/api/webhooks/auth/me').then(function(r) {
+        if (!r.ok) { window.location.href = '/login/?redirect=' + encodeURIComponent(window.location.pathname + window.location.search); return; }
+        return r.json();
+      }).then(function(d) {
+        if (d && d.email && d.email.endsWith('@chipta.com')) document.getElementById('navWebhooks').style.display = '';
+      }).catch(function() {});
+    })();
+    function doLogout() {
+      fetch('/api/webhooks/auth/logout', { method: 'POST' }).then(function() { window.location.href = '/login/'; });
+    }
+
+    function slugify(s) {
+      return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    const columns = [
+      { key: 'eventName', label: 'Event' },
+      { key: 'buyerName', label: 'Buyer' },
+      { key: 'buyerEmail', label: 'Email' },
+      { key: 'childName', label: 'Child Name' },
+      { key: 'childAge', label: 'Age' },
+      { key: 'ticketType', label: 'Ticket' },
+      { key: 'ticketId', label: 'Ticket ID' },
+      { key: 'school', label: 'School' },
+      { key: 'languages', label: 'Languages' },
+      { key: 'emergencyPhone', label: 'Phone' },
+      { key: 'medical', label: 'Medical' },
+      { key: 'additionalInfo', label: 'Additional Info' },
+      { key: 'transport', label: 'Transport' },
+      { key: 'source', label: 'Source' },
+      { key: 'newsletter', label: 'Newsletter' },
+      { key: 'status', label: 'Status' },
+    ];
+
+    let allRows = [];
+    let sortCol = 'buyerName';
+    let sortDir = 1;
+
+    function esc(s) {
+      if (s == null) return '';
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function getCategory(name) {
+      if (!name) return 'other';
+      const l = name.toLowerCase();
+      if (l.startsWith('week')) return 'week';
+      if (l.startsWith('day')) return 'day';
+      if (l.startsWith('transport')) return 'transport';
+      return 'other';
+    }
+
+    const filterDefs = [
+      { id: 'filter_eventName', key: 'eventName' },
+      { id: 'filter_buyerName', key: 'buyerName' },
+      { id: 'filter_ticketType', key: 'ticketType' },
+      { id: 'filter_transport', key: 'transport' },
+      { id: 'filter_source', key: 'source', fixed: ['Internet search', 'Instagram', 'Facebook', 'Word of mouth', 'Other'] },
+      { id: 'filter_status', key: 'status' },
+      { id: 'filter_newsletter', key: 'newsletter' },
+    ];
+    const filterKeys = new Set(filterDefs.map(f => f.key));
+
+    function renderHead() {
+      const headerRow = '<tr>' + columns.map(c => {
+        const isSorted = sortCol === c.key;
+        const arrow = isSorted ? (sortDir === 1 ? '&#9650;' : '&#9660;') : '&#9650;';
+        return '<th class="' + (isSorted ? 'sorted' : '') + '" onclick="sortBy(\'' + c.key + '\')">' + c.label + '<span class="sort-arrow">' + arrow + '</span></th>';
+      }).join('') + '</tr>';
+
+      const filterRow = '<tr class="filter-row">' + columns.map(c => {
+        if (filterKeys.has(c.key)) {
+          return '<th><div class="filter-wrap"><button class="filter-btn" id="filter_' + c.key + '_btn" onclick="event.stopPropagation(); toggleDropdown(\'' + c.key + '\')">All</button><div class="filter-dropdown" id="filter_' + c.key + '_dd"></div></div></th>';
+        }
+        return '<th></th>';
+      }).join('') + '</tr>';
+
+      document.getElementById('thead').innerHTML = headerRow + filterRow;
+    }
+
+    let activeFilters = {};
+    filterDefs.forEach(f => { activeFilters[f.key] = new Set(); });
+
+    let openDropdownKey = null;
+
+    function toggleDropdown(key) {
+      if (openDropdownKey === key) {
+        closeAllDropdowns();
+        return;
+      }
+      closeAllDropdowns();
+      openDropdownKey = key;
+      var btn = document.getElementById('filter_' + key + '_btn');
+      var dd = document.getElementById('filter_' + key + '_dd');
+      if (btn && dd) {
+        var rect = btn.getBoundingClientRect();
+        dd.style.top = rect.bottom + 2 + 'px';
+        dd.style.left = rect.left + 'px';
+        dd.classList.add('open');
+      }
+    }
+
+    function closeAllDropdowns() {
+      openDropdownKey = null;
+      document.querySelectorAll('.filter-dropdown').forEach(d => d.classList.remove('open'));
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.filter-wrap')) closeAllDropdowns();
+    });
+    document.querySelector('.table-wrap').addEventListener('scroll', function() {
+      closeAllDropdowns();
+    });
+
+    function onFilterCheck(key, value) {
+      var cb = document.getElementById('fcb_' + key + '_' + btoa(value));
+      if (cb && cb.checked) {
+        activeFilters[key].add(value);
+      } else {
+        activeFilters[key].delete(value);
+      }
+      applyFilter();
+    }
+
+    function getFiltered() {
+      const q = (document.getElementById('searchBox').value || '').toLowerCase();
+      return allRows.filter(r => {
+        if (q && !columns.some(c => String(r[c.key] || '').toLowerCase().includes(q))) return false;
+        for (const f of filterDefs) {
+          const sel = activeFilters[f.key];
+          if (!sel || sel.size === 0) continue;
+          const val = String(r[f.key] || '');
+          if (f.fixed && sel.has('Other')) {
+            var otherMatch = val === 'Other' || val.startsWith('Other:');
+            var nonOtherSel = new Set(sel);
+            nonOtherSel.delete('Other');
+            if (!otherMatch && !nonOtherSel.has(val)) return false;
+          } else if (!sel.has(val)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateFilterOptions() {
+      const q = (document.getElementById('searchBox').value || '').toLowerCase();
+
+      filterDefs.forEach(fd => {
+        const btn = document.getElementById('filter_' + fd.key + '_btn');
+        const dd = document.getElementById('filter_' + fd.key + '_dd');
+        const sel = activeFilters[fd.key];
+
+        var vals;
+        if (fd.fixed) {
+          vals = fd.fixed;
+        } else {
+          const otherFiltered = allRows.filter(r => {
+            if (q && !columns.some(c => String(r[c.key] || '').toLowerCase().includes(q))) return false;
+            for (const f of filterDefs) {
+              if (f.key === fd.key) continue;
+              var s = activeFilters[f.key];
+              if (!s || s.size === 0) continue;
+              var v = String(r[f.key] || '');
+              if (f.fixed && s.has('Other')) {
+                var om = v === 'Other' || v.startsWith('Other:');
+                var ns = new Set(s); ns.delete('Other');
+                if (!om && !ns.has(v)) return false;
+              } else if (!s.has(v)) return false;
+            }
+            return true;
+          });
+          vals = [...new Set(otherFiltered.map(r => String(r[fd.key] || '')))].filter(Boolean).sort();
+        }
+
+        dd.innerHTML = vals.map(v => {
+          var cbId = 'fcb_' + fd.key + '_' + btoa(v);
+          var checked = sel.has(v) ? ' checked' : '';
+          return '<label onclick="event.stopPropagation()"><input type="checkbox" id="' + cbId + '"' + checked + ' onchange="onFilterCheck(\'' + fd.key + '\', atob(\'' + btoa(v) + '\'))">' + esc(v) + '</label>';
+        }).join('');
+
+        if (sel.size === 0) {
+          btn.textContent = 'All' + (fd.fixed ? '' : ' (' + vals.length + ')');
+        } else if (sel.size === 1) {
+          btn.textContent = [...sel][0];
+        } else {
+          btn.textContent = sel.size + ' selected';
+        }
+        btn.classList.toggle('active-filter', sel.size > 0);
+      });
+    }
+
+    function applyFilter() {
+      const filtered = getFiltered();
+
+      filtered.sort((a, b) => {
+        const va = String(a[sortCol] || '').toLowerCase();
+        const vb = String(b[sortCol] || '').toLowerCase();
+        const na = parseFloat(va), nb = parseFloat(vb);
+        if (!isNaN(na) && !isNaN(nb)) return (na - nb) * sortDir;
+        return va.localeCompare(vb) * sortDir;
+      });
+
+      document.getElementById('stats').textContent = filtered.length + ' of ' + allRows.length + ' rows';
+
+      const tbody = document.getElementById('tbody');
+      tbody.innerHTML = filtered.map(r => {
+        const evSlug = slugify(r.eventName);
+        const buyerSlug = slugify(r.buyerEmail || r.buyerName);
+        const revokedCls = r.revoked ? ' revoked-row' : '';
+        return '<tr class="' + revokedCls + '" data-event="' + esc(evSlug) + '" data-buyer="' + esc(buyerSlug) + '" data-event-name="' + esc(r.eventName) + '" data-buyer-name="' + esc(r.buyerName) + '" onclick="openDetail(this)">' + columns.map(c => {
+          const val = r[c.key];
+          if (c.key === 'ticketType' && val) {
+            const cat = getCategory(val);
+            const catCls = cat === 'week' ? 'cat-week' : cat === 'day' ? 'cat-day' : cat === 'transport' ? 'cat-transport' : '';
+            return '<td>' + (catCls ? '<span class="category-label ' + catCls + '">' + cat.toUpperCase() + '</span>' : '') + esc(val) + '</td>';
+          }
+          if (c.key === 'status') {
+            if (r.revoked) return '<td><span class="revoked-label">Revoked</span></td>';
+            return '<td>' + (val || '') + '</td>';
+          }
+          return '<td>' + (val ? esc(val) : '<span class="empty-val">-</span>') + '</td>';
+        }).join('') + '</tr>';
+      }).join('');
+
+      updateFilterOptions();
+    }
+
+    function clearFilters() {
+      filterDefs.forEach(f => { activeFilters[f.key] = new Set(); });
+      closeAllDropdowns();
+      document.getElementById('searchBox').value = '';
+      applyFilter();
+    }
+
+    function openDetail(tr) {
+      const evSlug = tr.dataset.event;
+      const buyerSlug = tr.dataset.buyer;
+      const evName = tr.dataset.eventName;
+      const buyerName = tr.dataset.buyerName;
+
+      document.querySelectorAll('.selected-row').forEach(r => r.classList.remove('selected-row'));
+      tr.classList.add('selected-row');
+
+      document.getElementById('detailTitle').textContent = evName + ' — ' + buyerName;
+      document.getElementById('detailFrame').src = '/?embed=1&event=' + encodeURIComponent(evSlug) + '&buyer=' + encodeURIComponent(buyerSlug);
+      document.getElementById('detailPanel').classList.add('open');
+      document.getElementById('detailOverlay').classList.add('open');
+    }
+
+    function closeDetail() {
+      document.getElementById('detailPanel').classList.remove('open');
+      document.getElementById('detailOverlay').classList.remove('open');
+      document.getElementById('detailFrame').src = '';
+      document.querySelectorAll('.selected-row').forEach(r => r.classList.remove('selected-row'));
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeDetail();
+    });
+
+    function sortBy(col) {
+      if (sortCol === col) { sortDir *= -1; }
+      else { sortCol = col; sortDir = 1; }
+      renderHead();
+      applyFilter();
+    }
+
+
+    async function loadData() {
+      try {
+        const [ticketsResp, revokedResp] = await Promise.all([
+          fetch('/api/webhooks/tickets'),
+          fetch('/api/webhooks/revoked-tickets'),
+        ]);
+        const ticketsData = await ticketsResp.json();
+        const revokedMap = revokedResp.ok ? await revokedResp.json() : {};
+
+        const events = ticketsData.events || [];
+
+        const allEmails = [];
+        events.forEach(ev => ev.buyers.forEach(b => { if (b.buyerEmail) allEmails.push(b.buyerEmail.toLowerCase()); }));
+        const uniqueEmails = [...new Set(allEmails)];
+        const childrenByEmail = {};
+        const surveyByEmail = {};
+
+        await Promise.all(uniqueEmails.map(async email => {
+          try {
+            const [childResp, hashResp] = await Promise.all([
+              fetch('/api/children/' + encodeURIComponent(email)),
+              fetch('/api/webhooks/hash-email/' + encodeURIComponent(email)),
+            ]);
+            const children = await childResp.json();
+            const cm = {};
+            children.forEach(c => { cm[c.ticketId] = c; });
+            childrenByEmail[email] = cm;
+
+            const hashData = await hashResp.json();
+            if (hashData.hash) {
+              const sResp = await fetch('/api/webhooks/buyer-survey/' + hashData.hash);
+              if (sResp.ok) surveyByEmail[email] = await sResp.json();
+            }
+          } catch(e) { childrenByEmail[email] = {}; }
+        }));
+
+        allRows = [];
+        events.forEach(ev => {
+          const evName = ev.eventName || (ev.eventId ? ev.eventId : '-');
+
+          ev.buyers.forEach(buyer => {
+            const email = buyer.buyerEmail.toLowerCase();
+            const childrenMap = childrenByEmail[email] || {};
+            const survey = surveyByEmail[email] || {};
+
+            const allTickets = [];
+            buyer.payments.forEach(p => {
+              (p.tickets || []).forEach(t => allTickets.push({ ticket_id: String(t.ticketId), ticket_name: t.ticketName }));
+            });
+
+            let sourceVal = '-';
+            if (survey.heardAboutUs) {
+              sourceVal = survey.heardAboutUs === 'Other' && survey.heardAboutUsOther ? survey.heardAboutUsOther : survey.heardAboutUs;
+            }
+            const newsletterVal = survey.newsletterConsent === true ? 'Subscribed' : survey.newsletterConsent === false ? 'Declined' : '-';
+
+            const transportChildMap = {};
+            Object.values(childrenMap).forEach(c => {
+              if (c.transportTicketId) {
+                transportChildMap[String(c.transportTicketId)] = c;
+              }
+            });
+
+            const seen = new Set();
+            allTickets.forEach(ticket => {
+              if (seen.has(ticket.ticket_id)) return;
+              seen.add(ticket.ticket_id);
+              const cat = getCategory(ticket.ticket_name);
+              const isTransport = cat === 'transport';
+              const c = isTransport
+                ? (transportChildMap[ticket.ticket_id] || {})
+                : (childrenMap[ticket.ticket_id] || {});
+              const isRevoked = !!revokedMap[ticket.ticket_id];
+
+              let transportName = '-';
+              if (!isTransport && c.transportTicketId) {
+                const tr = allTickets.find(t => t.ticket_id === String(c.transportTicketId));
+                transportName = tr ? tr.ticket_name : String(c.transportTicketId);
+              }
+
+              const childFilled = !!(c.name);
+
+              allRows.push({
+                eventName: evName,
+                buyerName: buyer.buyerName || '-',
+                buyerEmail: buyer.buyerEmail,
+                childName: c.name || '',
+                childAge: c.age || '',
+                ticketType: ticket.ticket_name,
+                ticketId: ticket.ticket_id,
+                school: c.school || '',
+                languages: c.languages || '',
+                emergencyPhone: c.emergencyPhone || '',
+                medical: c.medical || '',
+                additionalInfo: c.additionalInfo || '',
+                transport: transportName,
+                source: sourceVal,
+                newsletter: newsletterVal,
+                status: isRevoked ? 'Revoked' : (childFilled ? 'Complete' : 'Incomplete'),
+                revoked: isRevoked,
+              });
+            });
+          });
+        });
+
+        renderHead();
+        applyFilter();
+      } catch(e) {
+        console.error('Failed to load data:', e);
+        document.getElementById('stats').textContent = 'Error loading data';
+      }
+    }
+
+    function exportCSV() {
+      const filtered = getFiltered();
+      filtered.sort((a, b) => {
+        const va = String(a[sortCol] || '').toLowerCase();
+        const vb = String(b[sortCol] || '').toLowerCase();
+        return va.localeCompare(vb) * sortDir;
+      });
+
+      const textColumns = ['emergencyPhone', 'ticketId'];
+      const csvRows = [columns.map(c => c.label).join(';')];
+      filtered.forEach(r => {
+        csvRows.push(columns.map(c => {
+          let v = String(r[c.key] || '');
+          if (textColumns.includes(c.key) && v && v !== '-') {
+            return '="' + v.replace(/"/g, '""') + '"';
+          }
+          if (v.includes(';') || v.includes('"') || v.includes('\n')) v = '"' + v.replace(/"/g, '""') + '"';
+          return v;
+        }).join(';'));
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'overview_' + new Date().toISOString().slice(0,10) + '.csv';
+      a.click();
+    }
+
+    loadData();
+
+    (function() {
+      var es = new EventSource('/api/events/stream');
+      es.onmessage = function() { loadData(); };
+      es.onerror = function() { setTimeout(function() { es.close(); es = new EventSource('/api/events/stream'); }, 5000); };
+    })();
+  </script>
+</body>
+</html>

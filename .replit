@@ -1,0 +1,37 @@
+modules = ["nodejs-24", "postgresql-16"]
+
+[[artifacts]]
+id = "artifacts/api-server"
+
+[[artifacts]]
+id = "artifacts/mockup-sandbox"
+
+[deployment]
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
+[agent]
+stack = "PNPM_WORKSPACE"
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[nix]
+channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+APP_DATABASE = "payment_capture"
+AGENT_TEST_EMAIL = "admin@test.com"
+AGENT_TEST_PASSWORD = "AgentTest2024!"
+MAIL_SETTINGS_ENCRYPTION_KEY = "tPTonUTDG//a66U931UauqJGYh75FDBJC8ot1KHvrd4="

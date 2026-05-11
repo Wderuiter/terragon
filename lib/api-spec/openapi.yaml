@@ -1,0 +1,151 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: webhooks
+    description: Webhook capture operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /webhooks/payment-notification:
+    post:
+      operationId: receivePaymentNotification
+      tags: [webhooks]
+      summary: Receive payment notification webhook
+      description: Captures incoming payment notification data from the ticketing system
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: Webhook received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookAck"
+    get:
+      operationId: receivePaymentNotificationGet
+      tags: [webhooks]
+      summary: Receive payment notification webhook (GET)
+      description: Captures incoming payment notification data sent via GET
+      responses:
+        "200":
+          description: Webhook received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookAck"
+  /webhooks/logs:
+    get:
+      operationId: getWebhookLogs
+      tags: [webhooks]
+      summary: List captured webhook logs
+      description: Returns all captured webhook requests, newest first
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of webhook logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookLogsResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    WebhookAck:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    WebhookLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        method:
+          type: string
+        path:
+          type: string
+        headers:
+          type: object
+        body:
+          type: object
+          nullable: true
+        queryParams:
+          type: object
+          nullable: true
+        rawBody:
+          type: string
+          nullable: true
+        sourceIp:
+          type: string
+          nullable: true
+        receivedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - method
+        - path
+        - headers
+        - receivedAt
+    WebhookLogsResponse:
+      type: object
+      properties:
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/WebhookLog"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+      required:
+        - logs
+        - total
+        - limit
+        - offset

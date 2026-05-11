@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --tg-green: #049C84; --tg-green-dark: #037766;
+      --tg-blue: #31b3e8; --tg-purple: #535CA3; --tg-red: #e42019;
+      --tg-bg: #eeeeee; --tg-surface: #ffffff; --tg-surface-alt: #f7f7f7;
+      --tg-border: #e1e1e1; --tg-border-strong: #c8c8c8;
+      --tg-text: #666; --tg-text-strong: #333; --tg-heading: #1a1a1a; --tg-muted: #999;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--tg-bg); color: var(--tg-text); padding: 28px; font-size: 16px; line-height: 1.6; }
+    h1 { font-family: 'Open Sans', sans-serif; color: var(--tg-heading); margin-bottom: 6px; font-size: 28px; font-weight: 300; letter-spacing: 0.1em; line-height: 1.4; }
+    .subtitle { color: var(--tg-text); margin-bottom: 24px; font-size: 14px; }
+    .nav { display: flex; gap: 8px; margin-bottom: 24px; }
+    .nav a { color: var(--tg-text-strong); text-decoration: none; font-family: 'Open Sans', sans-serif; font-size: 11px; padding: 8px 16px; border: 1px solid var(--tg-border); border-radius: 4px; background: var(--tg-surface); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; transition: all 0.15s; }
+    .nav a:hover { border-color: var(--tg-green); color: var(--tg-green); }
+    .nav a.active { background: var(--tg-green); color: white !important; border-color: var(--tg-green); }
+    #logoutLink { color: var(--tg-red) !important; }
+    #logoutLink:hover { border-color: var(--tg-red); color: var(--tg-red); }
+
+    .card { background: var(--tg-surface); border: 1px solid var(--tg-border); border-radius: 6px; padding: 28px; margin-bottom: 24px; max-width: 720px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); }
+    .card-title { font-family: 'Open Sans', sans-serif; font-size: 18px; font-weight: 600; color: var(--tg-heading); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--tg-border); display: flex; align-items: center; gap: 10px; letter-spacing: 0.05em; }
+    .card-title .icon { font-size: 22px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-family: 'Open Sans', sans-serif; font-size: 11px; color: var(--tg-muted); text-transform: uppercase; letter-spacing: 0.15em; font-weight: 600; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; background: var(--tg-surface); border: 1px solid var(--tg-border-strong); border-radius: 4px; padding: 10px 12px; color: var(--tg-text-strong); font-size: 14px; font-family: 'Roboto', sans-serif; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--tg-green); box-shadow: 0 0 0 2px rgba(4,156,132,0.15); }
+    .form-group .hint { font-size: 12px; color: var(--tg-muted); margin-top: 4px; }
+
+    .key-status { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 12px 16px; border-radius: 4px; font-size: 13px; font-weight: 500; }
+    .key-status.connected { background: rgba(4,156,132,0.08); border: 1px solid rgba(4,156,132,0.3); color: var(--tg-green-dark); }
+    .key-status.disconnected { background: rgba(228,32,25,0.06); border: 1px solid rgba(228,32,25,0.25); color: var(--tg-red); }
+    .key-masked { font-family: monospace; color: var(--tg-muted); margin-left: 4px; }
+
+    .btn { border: none; padding: 10px 22px; border-radius: 4px; cursor: pointer; font-family: 'Open Sans', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.15s; }
+    .btn-primary { background: var(--tg-green); color: white; }
+    .btn-primary:hover { background: var(--tg-green-dark); }
+    .btn-danger { background: transparent; border: 1px solid var(--tg-red); color: var(--tg-red); }
+    .btn-danger:hover { background: var(--tg-red); color: white; }
+    .btn-secondary { background: transparent; border: 1px solid var(--tg-green); color: var(--tg-green); }
+    .btn-secondary:hover { background: var(--tg-green); color: white; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+
+    .status-msg { font-size: 13px; margin-top: 10px; padding: 8px 12px; border-radius: 4px; display: none; }
+    .status-ok { display: inline-block; background: rgba(4,156,132,0.1); color: var(--tg-green-dark); }
+    .status-err { display: inline-block; background: rgba(228,32,25,0.08); color: var(--tg-red); }
+
+    .field-error { font-size: 12px; color: var(--tg-red); margin-top: 4px; display: none; font-weight: 500; }
+    .field-error.visible { display: block; }
+    .form-group input.invalid, .form-group input.invalid:focus { border-color: var(--tg-red); box-shadow: 0 0 0 2px rgba(228,32,25,0.15); }
+
+    .list-selector { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--tg-border); }
+    .list-selector.hidden { display: none; }
+    .list-option { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--tg-border); border-radius: 4px; margin-bottom: 6px; cursor: pointer; transition: all 0.15s; background: var(--tg-surface); }
+    .list-option:hover { border-color: var(--tg-green); background: var(--tg-surface-alt); }
+    .list-option.selected { border-color: var(--tg-green); background: rgba(4,156,132,0.06); }
+    .list-option .list-name { font-size: 14px; color: var(--tg-text-strong); font-weight: 500; }
+    .list-option .list-count { font-size: 12px; color: var(--tg-muted); margin-left: auto; }
+    .list-option .radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--tg-border-strong); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .list-option.selected .radio { border-color: var(--tg-green); }
+    .list-option.selected .radio::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--tg-green); }
+
+    .section-label { font-family: 'Open Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--tg-heading); margin-bottom: 8px; }
+    .section-desc { font-size: 13px; color: var(--tg-text); margin-bottom: 14px; }
+
+    .loading-lists { color: var(--tg-muted); font-size: 13px; padding: 10px 0; }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+
+    .brand-header { display: flex; align-items: center; gap: 14px; padding: 14px 28px; background: var(--tg-surface); border-bottom: 1px solid var(--tg-border); margin: -28px -28px 24px; }
+    .brand-logo { width: 40px; height: 40px; flex-shrink: 0; display: block; }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .brand-name { font-family: 'Open Sans', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.18em; color: var(--tg-heading); text-transform: uppercase; line-height: 1.2; }
+    .brand-tagline { font-size: 12px; color: var(--tg-text); font-style: italic; line-height: 1.3; margin-top: 2px; }
+    @media (max-width: 600px) { .brand-header { padding: 12px 16px; gap: 10px; margin: -28px -28px 20px; } .brand-tagline { display: none; } .brand-logo { width: 34px; height: 34px; } }
+  </style>
+</head>
+<body>
+  <header class="brand-header">
+    <img src="/terragon-logo.png" alt="Terragon Nature Lab" class="brand-logo">
+    <div class="brand-text">
+      <div class="brand-name">Terragon Nature Lab</div>
+      <div class="brand-tagline">Regenerative thinking for the next generation</div>
+    </div>
+  </header>
+
+  <div class="top-bar">
+    <div>
+      <h1>Settings</h1>
+      <p class="subtitle">Configure Mailchimp integration</p>
+    </div>
+  </div>
+
+  <div class="nav">
+    <a href="/overview/">Overview</a>
+    <a href="/">Payments</a>
+    <a href="/settings/" class="active">Settings</a>
+    <a href="/webhooks/" id="navWebhooks" style="display:none;">Raw Webhooks</a>
+    <a href="#" id="logoutLink" onclick="doLogout()" style="margin-left:auto;color:var(--tg-red);">Logout</a>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Mailchimp API Key</div>
+
+    <div id="keyStatus"></div>
+
+    <div id="keyInputSection">
+      <div class="form-group">
+        <label>API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="Enter your Mailchimp API key...">
+        <div class="hint">Found in Mailchimp under Account &gt; Extras &gt; API keys</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveKeyBtn" onclick="saveApiKey()">Save & connect</button>
+      </div>
+    </div>
+
+    <div id="statusMsg" class="status-msg"></div>
+
+    <div id="listSection" class="list-selector hidden">
+      <div class="section-label">Service messages list</div>
+      <div class="section-desc">Buyers who give email consent are automatically added to this list.</div>
+      <div id="serviceLists" class="loading-lists">Loading lists...</div>
+
+      <div style="margin-top:20px;">
+        <div class="section-label">Newsletter list</div>
+        <div class="section-desc">Buyers who subscribe to the newsletter are automatically added to this list.</div>
+        <div id="newsletterLists" class="loading-lists">Loading lists...</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveLists()">Save list selection</button>
+        <button class="btn btn-danger" onclick="removeApiKey()">Remove API key</button>
+      </div>
+      <div id="listStatusMsg" class="status-msg"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">SMTP Settings</div>
+    <div class="section-desc" style="margin-bottom:16px;">Configure outgoing mail server (SMTP) credentials and send a test email.</div>
+
+    <div class="form-group">
+      <label>SMTP Host</label>
+      <input type="text" id="smtpHost" placeholder="smtp.example.com">
+      <div class="field-error" id="smtpHostError"></div>
+    </div>
+    <div style="display:flex; gap:12px;">
+      <div class="form-group" style="flex:1;">
+        <label>Port</label>
+        <input type="number" id="smtpPort" placeholder="587" value="587">
+        <div class="field-error" id="smtpPortError"></div>
+        <div class="hint" id="smtpEncryptionHint" style="display:none;"></div>
+      </div>
+      <div class="form-group" style="flex:1;">
+        <label>Encryption</label>
+        <select id="smtpEncryption">
+          <option value="starttls">STARTTLS (port 587, recommended)</option>
+          <option value="ssl">SSL/TLS (port 465)</option>
+          <option value="none">None (insecure, not recommended)</option>
+        </select>
+        <div class="field-error" id="smtpEncryptionError"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="smtpUser" placeholder="username or email">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="smtpPassword" placeholder="Leave blank to keep current">
+      <div class="hint" id="smtpPasswordHint" style="display:none;">Password is stored. Enter a new one to replace it.</div>
+    </div>
+    <div class="form-group">
+      <label>From Email</label>
+      <input type="email" id="smtpFromEmail" placeholder="noreply@example.com">
+      <div class="field-error" id="smtpFromEmailError"></div>
+    </div>
+    <div class="form-group">
+      <label>From Name</label>
+      <input type="text" id="smtpFromName" placeholder="Payment Capture">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="saveSmtpBtn" onclick="saveSmtp()">Save settings</button>
+      <button class="btn btn-danger" onclick="removeSmtp()">Clear settings</button>
+    </div>
+    <div id="smtpStatusMsg" class="status-msg"></div>
+
+    <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--tg-border);">
+      <div class="section-label">Send test email</div>
+      <div class="section-desc">Save the settings above first, then send a test email to verify the configuration.</div>
+      <div style="display:flex; gap:10px; align-items:flex-start;">
+        <input type="email" id="smtpTestTo" placeholder="recipient@example.com" style="flex:1; background:var(--tg-surface); border:1px solid var(--tg-border-strong); border-radius:4px; padding:10px 12px; color:var(--tg-text-strong); font-size:14px; font-family:inherit;">
+        <button class="btn btn-secondary" id="testSmtpBtn" onclick="testSmtp()">Send test</button>
+      </div>
+      <div id="smtpTestMsg" class="status-msg"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Buyer Notification Email</div>
+    <div class="section-desc" style="margin-bottom:16px;">
+      Sent automatically to the buyer each time a payment webhook is received.
+      Use <code>{{name}}</code> to insert the buyer's name. The email always
+      ends with a "Complete your booking" button linking to that buyer's
+      registration form &mdash; the button is fixed and cannot be edited.
+    </div>
+
+    <div class="form-group">
+      <label>Subject</label>
+      <input type="text" id="buyerMailSubject" placeholder="Complete your camp booking">
+      <div class="field-error" id="buyerMailSubjectError"></div>
+    </div>
+    <div class="form-group">
+      <label>Message body</label>
+      <textarea id="buyerMailBody" rows="8" style="width:100%; background:var(--tg-surface); border:1px solid var(--tg-border-strong); border-radius:4px; padding:10px 12px; color:var(--tg-text-strong); font-size:14px; font-family:'Roboto',sans-serif; line-height:1.5; resize:vertical;" placeholder="Hi {{name}},&#10;&#10;Thank you for your purchase..."></textarea>
+      <div class="field-error" id="buyerMailBodyError"></div>
+      <div class="hint">Plain text. Line breaks are preserved. The fixed "Complete your booking" button is appended to every email automatically.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="saveBuyerMail()">Save template</button>
+      <button class="btn btn-secondary" onclick="resetBuyerMail()">Reset to default</button>
+    </div>
+    <div id="buyerMailStatusMsg" class="status-msg"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Change password</div>
+    <div class="form-group">
+      <label>Current password</label>
+      <input type="password" id="curPw" placeholder="Current password">
+    </div>
+    <div class="form-group">
+      <label>New password</label>
+      <input type="password" id="newPw" placeholder="New password (min. 6 characters)">
+    </div>
+    <div class="form-group">
+      <label>Confirm new password</label>
+      <input type="password" id="confirmNewPw" placeholder="Repeat new password">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="changePassword()">Change password</button>
+    </div>
+    <div id="pwStatusMsg" class="status-msg"></div>
+  </div>
+
+  <script>
+    (function() {
+      fetch('/api/webhooks/auth/me').then(function(r) {
+        if (!r.ok) { window.location.href = '/login/?redirect=' + encodeURIComponent(window.location.pathname + window.location.search); return; }
+        return r.json();
+      }).then(function(d) {
+        if (d && d.email && d.email.endsWith('@chipta.com')) document.getElementById('navWebhooks').style.display = '';
+      }).catch(function() {});
+    })();
+    function doLogout() {
+      fetch('/api/webhooks/auth/logout', { method: 'POST' }).then(function() { window.location.href = '/login/'; });
+    }
+
+    let mailchimpLists = [];
+    let selectedServiceList = '';
+    let selectedNewsletterList = '';
+
+    function showMsg(elId, text, ok) {
+      const el = document.getElementById(elId);
+      el.textContent = text;
+      el.className = 'status-msg ' + (ok ? 'status-ok' : 'status-err');
+      setTimeout(() => { el.className = 'status-msg'; }, 4000);
+    }
+
+    function renderListOptions(containerId, lists, selectedId, onSelect) {
+      const container = document.getElementById(containerId);
+      if (lists.length === 0) {
+        container.innerHTML = '<div style="color:#64748b;font-size:13px;">No lists found in your Mailchimp account.</div>';
+        return;
+      }
+      container.innerHTML = '<div class="list-option' + (!selectedId ? ' selected' : '') + '" onclick="' + onSelect + '(\'\')">' +
+        '<div class="radio"></div><div class="list-name" style="color:#64748b;">No list selected</div></div>' +
+        lists.map(l =>
+          '<div class="list-option' + (selectedId === l.id ? ' selected' : '') + '" onclick="' + onSelect + '(\'' + l.id + '\')">' +
+          '<div class="radio"></div>' +
+          '<div class="list-name">' + esc(l.name) + '</div>' +
+          '<div class="list-count">' + l.memberCount + ' members</div>' +
+          '</div>'
+        ).join('');
+    }
+
+    function esc(s) {
+      if (!s) return '';
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function selectServiceList(id) {
+      selectedServiceList = id;
+      renderListOptions('serviceLists', mailchimpLists, selectedServiceList, 'selectServiceList');
+    }
+
+    function selectNewsletterList(id) {
+      selectedNewsletterList = id;
+      renderListOptions('newsletterLists', mailchimpLists, selectedNewsletterList, 'selectNewsletterList');
+    }
+
+    async function loadSettings() {
+      try {
+        const resp = await fetch('/api/webhooks/settings/mail');
+        const data = await resp.json();
+
+        const statusEl = document.getElementById('keyStatus');
+        if (data.hasApiKey) {
+          statusEl.innerHTML = '<div class="key-status connected">Connected <span class="key-masked">' + esc(data.apiKeyMasked) + '</span></div>';
+          document.getElementById('keyInputSection').style.display = 'none';
+          document.getElementById('listSection').classList.remove('hidden');
+          selectedServiceList = data.serviceListId || '';
+          selectedNewsletterList = data.newsletterListId || '';
+          await loadLists();
+        } else {
+          statusEl.innerHTML = '<div class="key-status disconnected">Not connected</div>';
+          document.getElementById('keyInputSection').style.display = 'block';
+          document.getElementById('listSection').classList.add('hidden');
+        }
+      } catch(e) {
+        console.error(e);
+      }
+    }
+
+    async function loadLists() {
+      try {
+        document.getElementById('serviceLists').innerHTML = '<div class="loading-lists">Loading lists...</div>';
+        document.getElementById('newsletterLists').innerHTML = '<div class="loading-lists">Loading lists...</div>';
+        const resp = await fetch('/api/webhooks/settings/mail/lists');
+        if (!resp.ok) {
+          const err = await resp.json();
+          document.getElementById('serviceLists').innerHTML = '<div style="color:var(--tg-red);font-size:13px;">Error: ' + esc(err.error || 'Could not load lists') + '</div>';
+          document.getElementById('newsletterLists').innerHTML = '';
+          return;
+        }
+        const data = await resp.json();
+        mailchimpLists = data.lists || [];
+        renderListOptions('serviceLists', mailchimpLists, selectedServiceList, 'selectServiceList');
+        renderListOptions('newsletterLists', mailchimpLists, selectedNewsletterList, 'selectNewsletterList');
+      } catch(e) {
+        document.getElementById('serviceLists').innerHTML = '<div style="color:var(--tg-red);font-size:13px;">Error loading lists</div>';
+      }
+    }
+
+    async function saveApiKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      if (!key) { showMsg('statusMsg', 'Please enter an API key.', false); return; }
+      const btn = document.getElementById('saveKeyBtn');
+      btn.disabled = true;
+      btn.textContent = 'Connecting...';
+      try {
+        const resp = await fetch('/api/webhooks/settings/mail', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ apiKey: key })
+        });
+        if (resp.ok) {
+          showMsg('statusMsg', 'API key saved!', true);
+          document.getElementById('apiKeyInput').value = '';
+          await loadSettings();
+        } else {
+          showMsg('statusMsg', 'Error saving API key.', false);
+        }
+      } catch(e) {
+        showMsg('statusMsg', 'Error saving API key.', false);
+      }
+      btn.disabled = false;
+      btn.textContent = 'Save & connect';
+    }
+
+    async function saveLists() {
+      try {
+        const resp = await fetch('/api/webhooks/settings/mail', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ serviceListId: selectedServiceList, newsletterListId: selectedNewsletterList })
+        });
+        if (resp.ok) {
+          showMsg('listStatusMsg', 'List selection saved!', true);
+        } else {
+          showMsg('listStatusMsg', 'Error saving list selection.', false);
+        }
+      } catch(e) {
+        showMsg('listStatusMsg', 'Error saving list selection.', false);
+      }
+    }
+
+    async function removeApiKey() {
+      if (!confirm('Are you sure you want to remove the API key and list selections?')) return;
+      try {
+        await fetch('/api/webhooks/settings/mail/api-key', { method: 'DELETE' });
+        await loadSettings();
+      } catch(e) {}
+    }
+
+
+    async function changePassword() {
+      const cur = document.getElementById('curPw').value;
+      const nw = document.getElementById('newPw').value;
+      const confirm = document.getElementById('confirmNewPw').value;
+      if (nw !== confirm) { showMsg('pwStatusMsg', 'Passwords do not match.', false); return; }
+      if (nw.length < 6) { showMsg('pwStatusMsg', 'Minimum 6 characters required.', false); return; }
+      try {
+        const resp = await fetch('/api/webhooks/auth/change-password', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword: cur, newPassword: nw })
+        });
+        const data = await resp.json();
+        if (resp.ok) {
+          showMsg('pwStatusMsg', 'Password changed!', true);
+          document.getElementById('curPw').value = '';
+          document.getElementById('newPw').value = '';
+          document.getElementById('confirmNewPw').value = '';
+        } else {
+          showMsg('pwStatusMsg', data.error || 'Error changing password.', false);
+        }
+      } catch(e) {
+        showMsg('pwStatusMsg', 'Error changing password.', false);
+      }
+    }
+
+    async function loadSmtp() {
+      try {
+        const resp = await fetch('/api/webhooks/settings/smtp');
+        if (!resp.ok) return;
+        const d = await resp.json();
+        document.getElementById('smtpHost').value = d.host || '';
+        document.getElementById('smtpPort').value = d.port || '587';
+        document.getElementById('smtpUser').value = d.user || '';
+        document.getElementById('smtpFromEmail').value = d.fromEmail || '';
+        document.getElementById('smtpFromName').value = d.fromName || '';
+        const enc = (d.encryption && ['starttls','ssl','none'].indexOf(d.encryption) >= 0)
+          ? d.encryption
+          : (d.secure ? 'ssl' : 'starttls');
+        document.getElementById('smtpEncryption').value = enc;
+        updateEncryptionHint();
+        document.getElementById('smtpPasswordHint').style.display = d.hasPassword ? 'block' : 'none';
+        document.getElementById('smtpPassword').placeholder = d.hasPassword ? 'Leave blank to keep current' : 'SMTP password';
+      } catch(e) {}
+    }
+
+    function updateEncryptionHint() {
+      const portEl = document.getElementById('smtpPort');
+      const encEl = document.getElementById('smtpEncryption');
+      const hint = document.getElementById('smtpEncryptionHint');
+      if (!portEl || !encEl || !hint) return;
+      const port = parseInt(portEl.value, 10);
+      const enc = encEl.value;
+      let msg = '';
+      if (port === 465 && enc !== 'ssl') {
+        msg = 'Port 465 usually pairs with SSL/TLS — consider switching.';
+      } else if (port === 587 && enc !== 'starttls') {
+        msg = 'Port 587 usually pairs with STARTTLS — consider switching.';
+      } else if (port === 25 && enc === 'ssl') {
+        msg = 'Port 25 typically does not use SSL/TLS — consider STARTTLS or None.';
+      }
+      if (msg) { hint.textContent = msg; hint.style.display = 'block'; }
+      else { hint.textContent = ''; hint.style.display = 'none'; }
+    }
+
+    const SMTP_FIELD_MAP = {
+      host: { input: 'smtpHost', error: 'smtpHostError' },
+      port: { input: 'smtpPort', error: 'smtpPortError' },
+      fromEmail: { input: 'smtpFromEmail', error: 'smtpFromEmailError' },
+      from: { input: 'smtpFromEmail', error: 'smtpFromEmailError' },
+      encryption: { input: 'smtpEncryption', error: 'smtpEncryptionError' },
+    };
+
+    function clearSmtpFieldErrors() {
+      Object.values(SMTP_FIELD_MAP).forEach(({ input, error }) => {
+        const inp = document.getElementById(input);
+        const err = document.getElementById(error);
+        if (inp) inp.classList.remove('invalid');
+        if (err) { err.classList.remove('visible'); err.textContent = ''; }
+      });
+    }
+
+    function showSmtpFieldError(field, message) {
+      const map = SMTP_FIELD_MAP[field];
+      if (!map) return false;
+      const inp = document.getElementById(map.input);
+      const err = document.getElementById(map.error);
+      if (inp) inp.classList.add('invalid');
+      if (err) { err.textContent = message; err.classList.add('visible'); }
+      if (inp && typeof inp.focus === 'function') inp.focus();
+      return true;
+    }
+
+    function attachSmtpFieldClearers() {
+      const ids = new Set(Object.values(SMTP_FIELD_MAP).map(m => m.input));
+      ids.forEach(id => {
+        const inp = document.getElementById(id);
+        if (!inp || inp.dataset.clearerAttached) return;
+        inp.dataset.clearerAttached = '1';
+        const clearHandler = () => {
+          inp.classList.remove('invalid');
+          Object.values(SMTP_FIELD_MAP).forEach(({ input, error }) => {
+            if (input === id) {
+              const err = document.getElementById(error);
+              if (err) { err.classList.remove('visible'); err.textContent = ''; }
+            }
+          });
+        };
+        inp.addEventListener('input', clearHandler);
+        inp.addEventListener('change', clearHandler);
+      });
+      const portEl = document.getElementById('smtpPort');
+      const encEl = document.getElementById('smtpEncryption');
+      if (portEl && !portEl.dataset.hintAttached) {
+        portEl.dataset.hintAttached = '1';
+        portEl.addEventListener('input', updateEncryptionHint);
+      }
+      if (encEl && !encEl.dataset.hintAttached) {
+        encEl.dataset.hintAttached = '1';
+        encEl.addEventListener('change', updateEncryptionHint);
+      }
+    }
+
+    async function saveSmtp() {
+      const btn = document.getElementById('saveSmtpBtn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      clearSmtpFieldErrors();
+      const statusEl = document.getElementById('smtpStatusMsg');
+      statusEl.className = 'status-msg'; statusEl.textContent = '';
+      try {
+        const body = {
+          host: document.getElementById('smtpHost').value.trim(),
+          port: document.getElementById('smtpPort').value.trim(),
+          user: document.getElementById('smtpUser').value.trim(),
+          fromEmail: document.getElementById('smtpFromEmail').value.trim(),
+          fromName: document.getElementById('smtpFromName').value.trim(),
+          encryption: document.getElementById('smtpEncryption').value,
+        };
+        const pw = document.getElementById('smtpPassword').value;
+        if (pw) body.password = pw;
+        const resp = await fetch('/api/webhooks/settings/smtp', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (resp.ok) {
+          showMsg('smtpStatusMsg', 'SMTP settings saved!', true);
+          document.getElementById('smtpPassword').value = '';
+          await loadSmtp();
+        } else {
+          const d = await resp.json().catch(() => ({}));
+          const handled = d.field && showSmtpFieldError(d.field, d.error || 'Invalid value.');
+          if (!handled) {
+            showMsg('smtpStatusMsg', d.error || 'Error saving settings.', false);
+          }
+        }
+      } catch(e) {
+        showMsg('smtpStatusMsg', 'Error saving settings.', false);
+      }
+      btn.disabled = false; btn.textContent = 'Save settings';
+    }
+
+    async function removeSmtp() {
+      if (!confirm('Clear all SMTP settings?')) return;
+      try {
+        await fetch('/api/webhooks/settings/smtp', { method: 'DELETE' });
+        document.getElementById('smtpHost').value = '';
+        document.getElementById('smtpPort').value = '587';
+        document.getElementById('smtpUser').value = '';
+        document.getElementById('smtpPassword').value = '';
+        document.getElementById('smtpFromEmail').value = '';
+        document.getElementById('smtpFromName').value = '';
+        document.getElementById('smtpEncryption').value = 'starttls';
+        updateEncryptionHint();
+        await loadSmtp();
+        showMsg('smtpStatusMsg', 'Settings cleared.', true);
+      } catch(e) {
+        showMsg('smtpStatusMsg', 'Error clearing settings.', false);
+      }
+    }
+
+    async function testSmtp() {
+      const to = document.getElementById('smtpTestTo').value.trim();
+      if (!to) { showMsg('smtpTestMsg', 'Enter a recipient email.', false); return; }
+      const btn = document.getElementById('testSmtpBtn');
+      btn.disabled = true; btn.textContent = 'Sending...';
+      const msgEl = document.getElementById('smtpTestMsg');
+      msgEl.textContent = 'Sending test email...';
+      msgEl.className = 'status-msg';
+      msgEl.style.display = 'inline-block';
+      msgEl.style.background = '#f7f7f7';
+      msgEl.style.color = '#666';
+      try {
+        const resp = await fetch('/api/webhooks/settings/smtp/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ to }),
+        });
+        const d = await resp.json();
+        if (resp.ok) {
+          msgEl.style.background = '';
+          msgEl.style.color = '';
+          let detail = 'Accepted by relay';
+          if (d.messageId) detail += ' \u00b7 ID: ' + d.messageId;
+          if (d.rejected && d.rejected.length > 0) detail += ' \u00b7 Rejected: ' + d.rejected.join(', ');
+          showMsg('smtpTestMsg', 'Test email sent to ' + to + '. ' + detail + '. Check your inbox and spam folder.', true);
+        } else {
+          msgEl.style.background = '';
+          msgEl.style.color = '';
+          showMsg('smtpTestMsg', 'Failed: ' + (d.error || 'Unknown error') + (d.code ? ' (' + d.code + ')' : ''), false);
+        }
+      } catch(e) {
+        msgEl.style.background = '';
+        msgEl.style.color = '';
+        showMsg('smtpTestMsg', 'Network error sending test.', false);
+      }
+      btn.disabled = false; btn.textContent = 'Send test';
+    }
+
+    let buyerMailDefaults = { subject: '', body: '' };
+
+    async function loadBuyerMail() {
+      try {
+        const resp = await fetch('/api/webhooks/settings/buyer-mail');
+        if (!resp.ok) return;
+        const d = await resp.json();
+        document.getElementById('buyerMailSubject').value = d.subject || '';
+        document.getElementById('buyerMailBody').value = d.body || '';
+        if (d.defaults) buyerMailDefaults = d.defaults;
+      } catch (e) {}
+    }
+
+    function clearBuyerMailFieldErrors() {
+      ['buyerMailSubject', 'buyerMailBody'].forEach(id => {
+        const inp = document.getElementById(id);
+        const err = document.getElementById(id + 'Error');
+        if (inp) inp.classList.remove('invalid');
+        if (err) { err.classList.remove('visible'); err.textContent = ''; }
+      });
+    }
+
+    async function saveBuyerMail() {
+      clearBuyerMailFieldErrors();
+      const subject = document.getElementById('buyerMailSubject').value.trim();
+      const body = document.getElementById('buyerMailBody').value;
+      if (!subject) {
+        const inp = document.getElementById('buyerMailSubject');
+        const err = document.getElementById('buyerMailSubjectError');
+        inp.classList.add('invalid');
+        err.textContent = 'Subject is required.';
+        err.classList.add('visible');
+        return;
+      }
+      try {
+        const resp = await fetch('/api/webhooks/settings/buyer-mail', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subject, body })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          if (data.field === 'subject' || data.field === 'body') {
+            const inp = document.getElementById('buyerMail' + (data.field === 'subject' ? 'Subject' : 'Body'));
+            const err = document.getElementById('buyerMail' + (data.field === 'subject' ? 'Subject' : 'Body') + 'Error');
+            if (inp) inp.classList.add('invalid');
+            if (err) { err.textContent = data.error || 'Invalid value.'; err.classList.add('visible'); }
+          } else {
+            showMsg('buyerMailStatusMsg', data.error || 'Failed to save template.', false);
+          }
+          return;
+        }
+        showMsg('buyerMailStatusMsg', 'Template saved.', true);
+      } catch (e) {
+        showMsg('buyerMailStatusMsg', 'Network error saving template.', false);
+      }
+    }
+
+    function resetBuyerMail() {
+      document.getElementById('buyerMailSubject').value = buyerMailDefaults.subject || '';
+      document.getElementById('buyerMailBody').value = buyerMailDefaults.body || '';
+      clearBuyerMailFieldErrors();
+      showMsg('buyerMailStatusMsg', 'Reverted to defaults — click Save to apply.', true);
+    }
+
+    loadSettings();
+    loadSmtp();
+    loadBuyerMail();
+    attachSmtpFieldClearers();
+  </script>
+</body>
+</html>

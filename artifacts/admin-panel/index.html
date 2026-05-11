@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payments Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --tg-green: #049C84; --tg-green-dark: #037766;
+      --tg-blue: #31b3e8; --tg-purple: #535CA3; --tg-red: #e42019;
+      --tg-bg: #eeeeee; --tg-surface: #ffffff; --tg-surface-alt: #f7f7f7;
+      --tg-border: #e1e1e1; --tg-border-strong: #c8c8c8;
+      --tg-text: #666; --tg-text-strong: #333; --tg-heading: #1a1a1a; --tg-muted: #999;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--tg-bg); color: var(--tg-text); padding: 28px; font-size: 16px; line-height: 1.6; }
+    h1 { font-family: 'Open Sans', sans-serif; color: var(--tg-heading); margin-bottom: 6px; font-size: 28px; font-weight: 300; letter-spacing: 0.1em; line-height: 1.4; }
+    .subtitle { color: var(--tg-text); margin-bottom: 24px; font-size: 14px; }
+    .nav { display: flex; gap: 8px; margin-bottom: 24px; }
+    .nav a { color: var(--tg-text-strong); text-decoration: none; font-family: 'Open Sans', sans-serif; font-size: 11px; padding: 8px 16px; border: 1px solid var(--tg-border); border-radius: 4px; background: var(--tg-surface); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; transition: all 0.15s; }
+    .nav a:hover { border-color: var(--tg-green); color: var(--tg-green); }
+    .nav a.active { background: var(--tg-green); color: white !important; border-color: var(--tg-green); }
+    #logoutLink { color: var(--tg-red) !important; border-color: var(--tg-border); }
+    #logoutLink:hover { border-color: var(--tg-red); color: var(--tg-red); }
+    .controls { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; }
+    .controls button { background: var(--tg-green); color: white; border: none; padding: 10px 22px; border-radius: 4px; cursor: pointer; font-family: 'Open Sans', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; transition: background 0.15s; }
+    .controls button:hover { background: var(--tg-green-dark); }
+    .stats { color: var(--tg-muted); font-size: 13px; margin-bottom: 16px; }
+    .empty { text-align: center; padding: 60px 20px; color: var(--tg-muted); background: var(--tg-surface); border: 1px solid var(--tg-border); border-radius: 6px; }
+    .empty p { font-size: 16px; }
+
+    .buyer-card { background: var(--tg-surface); border: 1px solid var(--tg-border); border-radius: 6px; margin-bottom: 16px; overflow: hidden; }
+    .buyer-header-title { font-family: 'Open Sans', sans-serif; font-size: 16px; font-weight: 600; color: var(--tg-heading); }
+    .buyer-header-title a { color: var(--tg-green); text-decoration: none; }
+    .buyer-header-title a:hover { text-decoration: underline; }
+    .buyer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 24px; padding: 0 20px 14px; }
+    .buyer-field { display: flex; gap: 8px; font-size: 13px; }
+    .buyer-label { color: var(--tg-muted); min-width: 110px; flex-shrink: 0; }
+    .buyer-value { color: var(--tg-text-strong); }
+    .buyer-value a { color: var(--tg-green); }
+
+    .section-title { font-family: 'Open Sans', sans-serif; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.15em; color: var(--tg-muted); padding: 14px 20px 8px; border-top: 1px solid var(--tg-border); }
+
+    .child-info-section { padding: 0 20px 16px; }
+    .child-info-title { font-family: 'Open Sans', sans-serif; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.15em; color: var(--tg-muted); margin: 14px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--tg-border); }
+    .child-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+    .child-card { background: var(--tg-surface-alt); border: 1px solid var(--tg-border); border-radius: 4px; padding: 12px 16px; flex: 1; min-width: 280px; }
+    .child-card-name { font-family: 'Open Sans', sans-serif; font-size: 15px; font-weight: 600; color: var(--tg-heading); margin-bottom: 8px; }
+    .child-card-row { display: flex; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+    .child-card-label { color: var(--tg-muted); min-width: 110px; flex-shrink: 0; }
+    .child-card-value { color: var(--tg-text-strong); }
+
+    .payment-block { border-top: 1px solid var(--tg-border); }
+    .payment-block-header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: var(--tg-surface-alt); }
+    .payment-block-id { font-size: 13px; color: var(--tg-muted); }
+    .payment-block-id span { color: var(--tg-heading); font-weight: 600; }
+    .payment-block-time { font-size: 12px; color: var(--tg-muted); }
+    .payment-block-amount { font-family: 'Open Sans', sans-serif; font-size: 16px; font-weight: 700; color: var(--tg-green); margin-left: auto; }
+
+    .tickets-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .tickets-table th { text-align: left; padding: 10px 20px; font-family: 'Open Sans', sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 600; color: var(--tg-muted); border-bottom: 1px solid var(--tg-border); background: var(--tg-surface-alt); }
+    .tickets-table td { padding: 10px 20px; font-size: 14px; border-bottom: 1px solid var(--tg-border); color: var(--tg-text-strong); }
+    .tickets-table .col-id { width: 120px; }
+    .tickets-table .col-name { }
+    .tickets-table .col-child { width: 160px; }
+    .tickets-table .col-price { width: 100px; }
+    .ticket-child-cell { color: var(--tg-text); font-size: 13px; }
+    .tickets-table tr:last-child td { border-bottom: none; }
+    .tickets-table tr:hover { background: var(--tg-surface-alt); }
+    .ticket-id-cell { color: var(--tg-muted); font-size: 13px; font-family: monospace; }
+    .ticket-name-cell { color: var(--tg-text-strong); }
+    .ticket-price-cell { color: var(--tg-heading); font-weight: 500; text-align: right; }
+
+    .category-label { display: inline-block; font-family: 'Open Sans', sans-serif; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; padding: 2px 7px; border-radius: 3px; margin-right: 8px; vertical-align: middle; }
+    .cat-week { background: rgba(83, 92, 163, 0.12); color: var(--tg-purple); }
+    .cat-day { background: rgba(49, 179, 232, 0.15); color: #1f7ea7; }
+    .cat-transport { background: rgba(4, 156, 132, 0.12); color: var(--tg-green-dark); }
+    .cat-other { background: rgba(102, 102, 102, 0.12); color: #666; }
+
+    .no-payments { color: var(--tg-muted); font-style: italic; padding: 20px; text-align: center; }
+
+    .btn-revoke { background: transparent; border: 1px solid var(--tg-red); color: var(--tg-red); padding: 4px 12px; border-radius: 4px; cursor: pointer; font-family: 'Open Sans', sans-serif; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.15s; }
+    .btn-revoke:hover { background: var(--tg-red); color: white; }
+    .btn-activate { background: transparent; border: 1px solid var(--tg-green); color: var(--tg-green); padding: 4px 12px; border-radius: 4px; cursor: pointer; font-family: 'Open Sans', sans-serif; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.15s; }
+    .btn-activate:hover { background: var(--tg-green); color: white; }
+    .ticket-revoked { opacity: 0.45; }
+    .ticket-revoked .ticket-name-cell { text-decoration: line-through; }
+    .revoked-badge { display: inline-block; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; padding: 2px 6px; border-radius: 3px; background: rgba(228, 32, 25, 0.12); color: var(--tg-red); margin-left: 8px; }
+    .tickets-table .col-action { width: 100px; text-align: right; }
+
+    .child-card-revoked { position: relative; opacity: 0.6; }
+    .child-card-revoked .revoked-stamp { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-25deg); font-family: 'Open Sans', sans-serif; font-size: 38px; font-weight: 900; text-transform: uppercase; letter-spacing: 4px; color: var(--tg-red); border: 4px solid var(--tg-red); padding: 6px 18px; border-radius: 8px; pointer-events: none; z-index: 2; opacity: 0.85; white-space: nowrap; }
+
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(26,26,26,0.45); z-index: 1000; justify-content: center; align-items: center; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--tg-surface); border: 1px solid var(--tg-border); border-radius: 8px; padding: 28px 32px; max-width: 420px; width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+    .modal-title { font-family: 'Open Sans', sans-serif; font-size: 18px; font-weight: 600; color: var(--tg-heading); margin-bottom: 12px; }
+    .modal-body { font-size: 14px; color: var(--tg-text); line-height: 1.6; margin-bottom: 22px; }
+    .modal-warning { font-size: 13px; color: var(--tg-red); font-weight: 600; margin-top: 8px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-btn { padding: 8px 20px; border-radius: 4px; font-family: 'Open Sans', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; border: none; }
+    .modal-btn-cancel { background: transparent; color: var(--tg-text-strong); border: 1px solid var(--tg-border-strong); }
+    .modal-btn-cancel:hover { background: var(--tg-surface-alt); }
+    .modal-btn-confirm { background: var(--tg-red); color: white; }
+    .modal-btn-confirm:hover { background: #c11816; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+
+    .event-section { margin-bottom: 24px; }
+    .event-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: var(--tg-surface); border: 1px solid var(--tg-border); border-left: 4px solid var(--tg-green); border-radius: 4px; margin-bottom: 12px; cursor: pointer; user-select: none; transition: background 0.15s; }
+    .event-header:hover { background: var(--tg-surface-alt); }
+    .event-header-title { font-family: 'Open Sans', sans-serif; font-size: 18px; font-weight: 600; color: var(--tg-heading); letter-spacing: 0.05em; }
+    .event-header-id { font-size: 12px; color: var(--tg-muted); font-family: monospace; margin-left: 8px; }
+    .event-header-stats { display: flex; gap: 10px; margin-left: auto; align-items: center; }
+    .event-header-count { font-size: 13px; color: var(--tg-text); }
+    .ticket-badge { display: inline-flex; align-items: center; gap: 4px; font-family: 'Open Sans', sans-serif; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.1em; }
+    .badge-week { background: rgba(83, 92, 163, 0.12); color: var(--tg-purple); }
+    .badge-day { background: rgba(49, 179, 232, 0.15); color: #1f7ea7; }
+    .collapse-chevron { font-size: 12px; color: var(--tg-muted); transition: transform 0.2s; }
+    .collapsed .collapse-chevron { transform: rotate(-90deg); }
+    .collapsible-body { overflow: hidden; transition: max-height 0.3s ease; }
+    .collapsed .collapsible-body { max-height: 0 !important; }
+
+    .buyer-header { padding: 14px 20px; border-bottom: 1px solid var(--tg-border); cursor: pointer; user-select: none; transition: background 0.15s; }
+    .buyer-header:hover { background: var(--tg-surface-alt); }
+    .buyer-header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .buyer-header-badges { display: flex; gap: 8px; margin-left: auto; align-items: center; }
+    .buyer-collapsed .buyer-body { display: none; }
+    .buyer-collapsed .buyer-header { border-bottom: none; }
+    .buyer-collapsed .buyer-header .collapse-chevron { transform: rotate(-90deg); }
+    .buyer-collapsed .buyer-grid { display: none; }
+
+    .brand-header { display: flex; align-items: center; gap: 14px; padding: 14px 28px; background: var(--tg-surface); border-bottom: 1px solid var(--tg-border); margin: -28px -28px 24px; }
+    .brand-logo { width: 40px; height: 40px; flex-shrink: 0; display: block; }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .brand-name { font-family: 'Open Sans', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.18em; color: var(--tg-heading); text-transform: uppercase; line-height: 1.2; }
+    .brand-tagline { font-size: 12px; color: var(--tg-text); font-style: italic; line-height: 1.3; margin-top: 2px; }
+    @media (max-width: 600px) { .brand-header { padding: 12px 16px; gap: 10px; margin: -28px -28px 20px; } .brand-tagline { display: none; } .brand-logo { width: 34px; height: 34px; } }
+  </style>
+</head>
+<body>
+  <header class="brand-header">
+    <img src="/terragon-logo.png" alt="Terragon Nature Lab" class="brand-logo">
+    <div class="brand-text">
+      <div class="brand-name">Terragon Nature Lab</div>
+      <div class="brand-tagline">Regenerative thinking for the next generation</div>
+    </div>
+  </header>
+
+  <div class="top-bar">
+    <div>
+      <h1>Payments Overview</h1>
+      <p class="subtitle">Payments received via webhook</p>
+    </div>
+  </div>
+
+  <div class="nav">
+    <a href="/overview/">Overview</a>
+    <a href="/" class="active">Payments</a>
+    <a href="/settings/">Settings</a>
+    <a href="/webhooks/" id="navWebhooks" style="display:none;">Raw Webhooks</a>
+    <a href="#" id="logoutLink" onclick="doLogout()" style="margin-left:auto;color:var(--tg-red);">Logout</a>
+  </div>
+
+  <div class="controls">
+    <button onclick="refresh()">Refresh</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div id="payments"></div>
+
+  <div class="modal-overlay" id="revokeModal">
+    <div class="modal-box">
+      <div class="modal-title">Revoke ticket</div>
+      <div class="modal-body">
+        Are you sure you want to revoke ticket <strong id="revokeModalTicketId"></strong> (<span id="revokeModalTicketName"></span>)?
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancel" onclick="closeRevokeModal()">Cancel</button>
+        <button class="modal-btn modal-btn-confirm" id="revokeModalConfirm">Revoke</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      fetch('/api/webhooks/auth/me').then(function(r) {
+        if (!r.ok) { window.location.href = '/login/?redirect=' + encodeURIComponent(window.location.pathname + window.location.search); return; }
+        return r.json();
+      }).then(function(d) {
+        if (d && d.email && d.email.endsWith('@chipta.com')) document.getElementById('navWebhooks').style.display = '';
+      }).catch(function() {});
+    })();
+    function doLogout() {
+      fetch('/api/webhooks/auth/logout', { method: 'POST' }).then(function() { window.location.href = '/login/'; });
+    }
+
+    let collapseIdCounter = 0;
+
+    function slugify(s) {
+      return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    function esc(str) {
+      if (str == null) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function toggleCollapse(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('collapsed');
+    }
+
+    function toggleBuyerCollapse(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('buyer-collapsed');
+    }
+
+    function countTicketsByCategory(buyers) {
+      let weekCount = 0;
+      let dayCount = 0;
+      buyers.forEach(buyer => {
+        buyer.payments.forEach(payment => {
+          (payment.tickets || []).forEach(t => {
+            const cat = getCategory(t.ticketName);
+            if (cat === 'week') weekCount++;
+            else if (cat === 'day') dayCount++;
+          });
+        });
+      });
+      return { weekCount, dayCount };
+    }
+
+    function countBuyerTickets(buyer) {
+      let weekCount = 0;
+      let dayCount = 0;
+      buyer.payments.forEach(payment => {
+        (payment.tickets || []).forEach(t => {
+          const cat = getCategory(t.ticketName);
+          if (cat === 'week') weekCount++;
+          else if (cat === 'day') dayCount++;
+        });
+      });
+      return { weekCount, dayCount };
+    }
+
+    function ticketBadgesHtml(weekCount, dayCount) {
+      let html = '';
+      if (weekCount > 0) html += '<span class="ticket-badge badge-week">' + weekCount + ' week</span>';
+      if (dayCount > 0) html += '<span class="ticket-badge badge-day">' + dayCount + ' day</span>';
+      return html;
+    }
+
+    function formatPrice(price) {
+      if (price == null) return '-';
+      return new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(price);
+    }
+
+    function getCategory(name) {
+      if (!name) return 'other';
+      const lower = name.toLowerCase();
+      if (lower.startsWith('week')) return 'week';
+      if (lower.startsWith('day')) return 'day';
+      if (lower.startsWith('transport')) return 'transport';
+      return 'other';
+    }
+
+    function categoryOrder(name) {
+      const cat = getCategory(name);
+      if (cat === 'week') return 0;
+      if (cat === 'day') return 1;
+      if (cat === 'transport') return 2;
+      return 3;
+    }
+
+    function categoryLabel(name) {
+      const cat = getCategory(name);
+      const labels = { week: 'Week', day: 'Day', transport: 'Transport', other: 'Other' };
+      return '<span class="category-label cat-' + cat + '">' + labels[cat] + '</span>';
+    }
+
+    function tname(p) { return p.ticket_name || p.ticketName || ''; }
+    function tid(p) { return p.ticket_id || p.ticketId || ''; }
+
+    function sortProducts(products) {
+      if (!products || !Array.isArray(products)) return [];
+      return [...products].sort((a, b) => {
+        const orderDiff = categoryOrder(tname(a)) - categoryOrder(tname(b));
+        if (orderDiff !== 0) return orderDiff;
+        return tname(a).localeCompare(tname(b));
+      });
+    }
+
+    function getDayWeekTickets(products) {
+      if (!products || !Array.isArray(products)) return [];
+      return products.filter(p => {
+        const cat = getCategory(tname(p));
+        return cat === 'week' || cat === 'day';
+      });
+    }
+
+    function cv(val) {
+      return val ? esc(val) : '<span style="color:var(--tg-muted);">-</span>';
+    }
+
+    function buildChildCards(dayWeekTickets, childrenMap, allTickets) {
+      if (dayWeekTickets.length === 0) return '';
+
+      const cards = dayWeekTickets.map(ticket => {
+        const ticketId = String(tid(ticket));
+        const c = childrenMap[ticketId] || {};
+        const isRevoked = !!revokedTickets[ticketId];
+
+        let transportLabel = '-';
+        if (c.transportTicketId) {
+          const tr = allTickets.find(t => String(tid(t)) === String(c.transportTicketId));
+          transportLabel = tr ? esc(tname(tr)) : esc(c.transportTicketId);
+        }
+
+        return '<div class="child-card' + (isRevoked ? ' child-card-revoked' : '') + '">' +
+          (isRevoked ? '<div class="revoked-stamp">REVOKED</div>' : '') +
+          '<div class="child-card-name">' + esc(tname(ticket)) + ' <span style="color:var(--tg-muted);font-size:12px;">#' + esc(ticketId) + '</span></div>' +
+          '<div class="child-card-row"><span class="child-card-label">Name</span><span class="child-card-value">' + cv(c.name) + '</span></div>' +
+          '<div class="child-card-row"><span class="child-card-label">Age</span><span class="child-card-value">' + cv(c.age) + '</span></div>' +
+          '<div class="child-card-row"><span class="child-card-label">School</span><span class="child-card-value">' + cv(c.school) + '</span></div>' +
+          '<div class="child-card-row"><span class="child-card-label">Languages</span><span class="child-card-value">' + cv(c.languages) + '</span></div>' +
+          '<div class="child-card-row"><span class="child-card-label">Emergency Phone</span><span class="child-card-value">' + cv(c.emergencyPhone) + '</span></div>' +
+          '<div class="child-card-row"><span class="child-card-label">Medical</span><span class="child-card-value">' + cv(c.medical) + '</span></div>' +
+          '<div class="child-card-row"><span class="child-card-label">Additional info</span><span class="child-card-value">' + cv(c.additionalInfo) + '</span></div>' +
+          '<div class="child-card-row"><span class="child-card-label">Transport</span><span class="child-card-value">' + (c.transportTicketId ? transportLabel : '<span style="color:var(--tg-muted);">-</span>') + '</span></div>' +
+          '</div>';
+      }).join('');
+
+      return cards;
+    }
+
+    let revokedTickets = {};
+
+    function openRevokeModal(ticketId, ticketName, buyerEmail) {
+      document.getElementById('revokeModalTicketId').textContent = ticketId;
+      document.getElementById('revokeModalTicketName').textContent = ticketName;
+      document.getElementById('revokeModal').classList.add('active');
+      document.getElementById('revokeModalConfirm').onclick = function() {
+        confirmRevoke(ticketId, ticketName, buyerEmail);
+      };
+    }
+
+    function closeRevokeModal() {
+      document.getElementById('revokeModal').classList.remove('active');
+    }
+
+    async function confirmRevoke(ticketId, ticketName, buyerEmail) {
+      const btn = document.getElementById('revokeModalConfirm');
+      btn.textContent = 'Revoking...';
+      btn.disabled = true;
+      try {
+        const resp = await fetch('/api/webhooks/revoke-ticket', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticketId, ticketName, buyerEmail })
+        });
+        if (!resp.ok) {
+          const err = await resp.json();
+          alert('Error: ' + (err.error || 'Unknown error'));
+        }
+      } catch (e) {
+        alert('Error revoking the ticket.');
+      }
+      btn.textContent = 'Revoke';
+      btn.disabled = false;
+      closeRevokeModal();
+      refresh();
+    }
+
+    async function activateTicket(ticketId) {
+      try {
+        const resp = await fetch('/api/webhooks/revoke-ticket/' + encodeURIComponent(ticketId), { method: 'DELETE' });
+        if (!resp.ok) {
+          const err = await resp.json();
+          alert('Error: ' + (err.error || 'Unknown error'));
+        }
+      } catch (e) {
+        alert('Error activating the ticket.');
+      }
+      refresh();
+    }
+
+
+    function buildPaymentBlock(payment, buyerEmail, childrenMap) {
+      const date = new Date(payment.receivedAt);
+      const timeStr = date.toLocaleString('en-GB');
+      const products = sortProducts(payment.tickets || []);
+
+      function childLabel(ticketId) {
+        const tid = String(ticketId);
+        const c = childrenMap[tid];
+        if (c && c.name) {
+          return '<span style="color:var(--tg-text);">' + esc(c.name) + (c.age ? ' (' + esc(c.age) + ')' : '') + '</span>';
+        }
+        const transportChild = Object.values(childrenMap).find(ch => String(ch.transportTicketId) === tid);
+        if (transportChild && transportChild.name) {
+          return '<span style="color:var(--tg-text);">' + esc(transportChild.name) + (transportChild.age ? ' (' + esc(transportChild.age) + ')' : '') + '</span>';
+        }
+        return '<span style="color:var(--tg-muted);">-</span>';
+      }
+
+      let ticketRows = '';
+      if (products.length > 0) {
+        ticketRows = products.map(p => {
+          const isRevoked = !!revokedTickets[String(p.ticketId)];
+          const rowClass = isRevoked ? ' class="ticket-revoked"' : '';
+          const actionCell = isRevoked
+            ? '<td class="col-action" style="text-align:right"><button class="btn-activate" data-tid="' + esc(String(p.ticketId)) + '" onclick="activateTicket(this.dataset.tid)">Activate</button></td>'
+            : '<td class="col-action" style="text-align:right"><button class="btn-revoke" data-tid="' + esc(String(p.ticketId)) + '" data-tname="' + esc(p.ticketName) + '" data-email="' + esc(buyerEmail) + '" onclick="openRevokeModal(this.dataset.tid,this.dataset.tname,this.dataset.email)">Revoke</button></td>';
+          return '<tr' + rowClass + '>' +
+          '<td class="ticket-id-cell">' + esc(p.ticketId) + '</td>' +
+          '<td class="ticket-name-cell">' + categoryLabel(p.ticketName) + esc(p.ticketName) + '</td>' +
+          '<td class="ticket-child-cell">' + childLabel(p.ticketId) + '</td>' +
+          '<td class="ticket-price-cell">' + (p.price != null ? formatPrice(p.price) : '-') + '</td>' +
+          actionCell +
+          '</tr>';
+        }).join('');
+      } else {
+        ticketRows = '<tr><td colspan="5" class="no-payments">No products</td></tr>';
+      }
+
+      return '<div class="payment-block">' +
+        '<div class="payment-block-header">' +
+        '<div class="payment-block-id">Payment ID: <span>' + esc(payment.paymentId) + '</span></div>' +
+        '<div class="payment-block-time">' + timeStr + '</div>' +
+        '<div class="payment-block-amount">' + formatPrice(payment.paymentAmount) + '</div>' +
+        '</div>' +
+        '<table class="tickets-table">' +
+        '<thead><tr><th class="col-id">Ticket ID</th><th class="col-name">Ticket Name</th><th class="col-child">Child</th><th class="col-price" style="text-align:right">Price</th><th class="col-action"></th></tr></thead>' +
+        '<tbody>' + ticketRows + '</tbody>' +
+        '</table>' +
+        '</div>';
+    }
+
+    function buildBuyerCard(buyer, childrenByBuyer, hashByEmail, surveyByEmail, eventSlug) {
+      const buyerId = 'buyer-' + eventSlug + '-' + slugify(buyer.buyerEmail || buyer.buyerName);
+      const allDayWeekTickets = [];
+      const allBuyerTickets = [];
+      buyer.payments.forEach(payment => {
+        const products = sortProducts((payment.tickets || []).map(t => ({ ticket_id: t.ticketId, ticket_name: t.ticketName, price: t.price })));
+        getDayWeekTickets(products).forEach(t => allDayWeekTickets.push(t));
+        products.forEach(t => allBuyerTickets.push(t));
+      });
+
+      const childrenMap = childrenByBuyer[(buyer.buyerEmail || '').toLowerCase()] || {};
+      const survey = surveyByEmail[(buyer.buyerEmail || '').toLowerCase()] || {};
+      const childCards = buildChildCards(allDayWeekTickets, childrenMap, allBuyerTickets);
+      const paymentBlocks = buyer.payments.map(payment => buildPaymentBlock(payment, buyer.buyerEmail || '', childrenMap)).join('');
+
+      let sourceVal = '-';
+      if (survey.heardAboutUs) {
+        sourceVal = survey.heardAboutUs === 'Other' && survey.heardAboutUsOther
+          ? esc(survey.heardAboutUsOther)
+          : esc(survey.heardAboutUs);
+      }
+      const newsletterVal = survey.newsletterConsent === true ? 'Subscribed' : survey.newsletterConsent === false ? 'Declined' : '-';
+
+      const bc = countBuyerTickets(buyer);
+      const badges = ticketBadgesHtml(bc.weekCount, bc.dayCount);
+
+      return '<div class="buyer-card buyer-collapsed" id="' + buyerId + '">' +
+        '<div class="buyer-header" onclick="toggleBuyerCollapse(\'' + buyerId + '\')">' +
+        '<div class="buyer-header-top">' +
+        '<span class="collapse-chevron">&#9660;</span>' +
+        '<div class="buyer-header-title">' + esc(buyer.buyerName) + (buyer.buyerEmail ? ' &mdash; <a href="mailto:' + esc(buyer.buyerEmail) + '" onclick="event.stopPropagation()">' + esc(buyer.buyerEmail) + '</a>' : '') +
+        (buyer.buyerEmail && hashByEmail[buyer.buyerEmail.toLowerCase()] ? ' <a href="/api/webhooks/buyer/' + hashByEmail[buyer.buyerEmail.toLowerCase()] + (isEmbed ? '?back=' + encodeURIComponent(window.location.pathname + window.location.search) : '') + '" style="font-size:12px;color:var(--tg-green);margin-left:12px;" onclick="event.stopPropagation()">Edit children &rarr;</a>' : '') +
+        '</div>' +
+        '<div class="buyer-header-badges">' + badges + '</div>' +
+        '</div>' +
+        '<div class="buyer-grid">' +
+        '<div class="buyer-field"><span class="buyer-label">Source</span><span class="buyer-value">' + sourceVal + '</span></div>' +
+        '<div class="buyer-field"><span class="buyer-label">Commercial mail</span><span class="buyer-value">' + newsletterVal + '</span></div>' +
+        '</div>' +
+        '</div>' +
+        '<div class="buyer-body">' +
+        (childCards ? '<div class="child-info-section"><div class="child-info-title">Children</div><div class="child-cards">' + childCards + '</div></div>' : '') +
+        '<div class="section-title">Payments (' + buyer.payments.length + ')</div>' +
+        paymentBlocks +
+        '</div>' +
+        '</div>';
+    }
+
+    async function refresh() {
+      try {
+        const [resp, revokedResp] = await Promise.all([
+          fetch('/api/webhooks/tickets'),
+          fetch('/api/webhooks/revoked-tickets')
+        ]);
+        const data = await resp.json();
+        revokedTickets = revokedResp.ok ? await revokedResp.json() : {};
+
+        const events = data.events || [];
+
+        if (events.length === 0) {
+          document.getElementById('stats').textContent = '0 events, 0 tickets';
+          document.getElementById('payments').innerHTML =
+            '<div class="empty"><p>No payments received yet.</p>' +
+            '<p style="margin-top:8px;font-size:13px;color:var(--tg-muted);">Payments will appear here once webhooks with payment data arrive.</p></div>';
+          return;
+        }
+
+        const totalBuyers = events.reduce((sum, ev) => sum + ev.buyers.length, 0);
+        const totalPayments = events.reduce((sum, ev) => ev.buyers.reduce((s, b) => s + b.payments.length, sum), 0);
+        document.getElementById('stats').textContent =
+          events.length + ' event(s), ' + totalBuyers + ' buyer(s), ' + totalPayments + ' payment(s), ' + (data.totalTickets || 0) + ' ticket(s)';
+
+        const allEmails = [];
+        events.forEach(ev => ev.buyers.forEach(b => { if (b.buyerEmail) allEmails.push(b.buyerEmail); }));
+        const uniqueEmails = [...new Set(allEmails)];
+        const childrenByBuyer = {};
+        const hashByEmail = {};
+        const surveyByEmail = {};
+        await Promise.all(uniqueEmails.map(async email => {
+          try {
+            const [childResp, hashResp] = await Promise.all([
+              fetch('/api/children/' + encodeURIComponent(email)),
+              fetch('/api/webhooks/hash-email/' + encodeURIComponent(email)),
+            ]);
+            const arr = await childResp.json();
+            const map = {};
+            arr.forEach(c => { map[c.ticketId] = c; });
+            childrenByBuyer[email.toLowerCase()] = map;
+            const hashData = await hashResp.json();
+            hashByEmail[email.toLowerCase()] = hashData.hash;
+            if (hashData.hash) {
+              const surveyResp = await fetch('/api/webhooks/buyer-survey/' + hashData.hash);
+              if (surveyResp.ok) surveyByEmail[email.toLowerCase()] = await surveyResp.json();
+            }
+          } catch(e) { childrenByBuyer[email.toLowerCase()] = {}; }
+        }));
+
+        collapseIdCounter = 0;
+
+        const html = events.map((ev, idx) => {
+          const eventTitle = ev.eventName ? esc(ev.eventName) : 'Unknown Event';
+          const eventIdLabel = ev.eventId ? '<span class="event-header-id">#' + esc(ev.eventId) + '</span>' : '';
+          const buyerCount = ev.buyers.length;
+          const eventSlug = slugify(ev.eventName || ev.eventId || idx);
+          const evId = 'event-' + eventSlug;
+
+          const tc = countTicketsByCategory(ev.buyers);
+          const badges = ticketBadgesHtml(tc.weekCount, tc.dayCount);
+
+          const buyerCards = ev.buyers.map(buyer => buildBuyerCard(buyer, childrenByBuyer, hashByEmail, surveyByEmail, eventSlug)).join('');
+
+          return '<div class="event-section collapsed" id="' + evId + '">' +
+            '<div class="event-header" onclick="toggleCollapse(\'' + evId + '\')">' +
+            '<span class="collapse-chevron">&#9660;</span>' +
+            '<span class="event-header-title">' + eventTitle + '</span>' +
+            eventIdLabel +
+            '<div class="event-header-stats">' +
+            badges +
+            '<span class="event-header-count">' + buyerCount + ' buyer(s)</span>' +
+            '</div>' +
+            '</div>' +
+            '<div class="collapsible-body" style="max-height:none;">' +
+            buyerCards +
+            '</div>' +
+            '</div>';
+        }).join('');
+
+        document.getElementById('payments').innerHTML = html;
+      } catch(e) {
+        console.error('Failed to refresh:', e);
+      }
+    }
+
+    const embedParams = new URLSearchParams(window.location.search);
+    const isEmbed = embedParams.get('embed') === '1';
+    const embedEvent = embedParams.get('event');
+    const embedBuyer = embedParams.get('buyer');
+
+    if (isEmbed) {
+      document.querySelector('.top-bar').style.display = 'none';
+      document.querySelector('.nav').style.display = 'none';
+      document.querySelector('.controls').style.display = 'none';
+      document.querySelector('.stats').style.display = 'none';
+      document.body.style.padding = '12px';
+    }
+
+    const origRefresh = refresh;
+    if (isEmbed) {
+      const _origRefresh = refresh;
+      refresh = async function() {
+        await _origRefresh();
+        const sections = document.querySelectorAll('.event-section');
+        sections.forEach(sec => {
+          const evSlug = sec.id.replace('event-', '');
+          if (embedEvent && evSlug !== embedEvent) {
+            sec.style.display = 'none';
+            return;
+          }
+          sec.classList.remove('collapsed');
+          if (embedBuyer) {
+            const buyers = sec.querySelectorAll('.buyer-card');
+            buyers.forEach(bc => {
+              const buyerSlug = bc.id.replace('buyer-' + evSlug + '-', '');
+              if (buyerSlug !== embedBuyer) {
+                bc.style.display = 'none';
+              } else {
+                bc.classList.remove('buyer-collapsed');
+              }
+            });
+          }
+        });
+      };
+    }
+
+    refresh();
+
+    (function() {
+      var es = new EventSource('/api/events/stream');
+      es.onmessage = function() { refresh(); };
+      es.onerror = function() { setTimeout(function() { es.close(); es = new EventSource('/api/events/stream'); }, 5000); };
+    })();
+  </script>
+</body>
+</html>
